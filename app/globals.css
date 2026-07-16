@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-ink antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+  /* Visible keyboard focus everywhere - accessibility floor */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-gold;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .hero-radial {
+    background: radial-gradient(circle at 15% 20%, #17223a 0%, #0B1220 55%);
+  }
+  .placeholder-img {
+    background: linear-gradient(135deg, #E9EEF4, #DCE4EE);
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md font-semibold text-sm px-5 py-[11px] border border-transparent whitespace-nowrap transition-colors;
+  }
+  .btn-primary { @apply bg-navy text-white hover:bg-black; }
+  .btn-gold { @apply bg-gold text-[#1a1200] hover:bg-gold-dark hover:text-white; }
+  .btn-outline { @apply bg-white text-ink border-line hover:border-ink; }
+  .btn-outline-dark { @apply bg-transparent text-white border-white/35 hover:border-white; }
+  .btn-white { @apply bg-white text-navy; }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-xs tracking-wide text-slate bg-badge border border-line px-3 py-1.5 rounded-full;
+  }
+  .pill {
+    @apply font-mono text-[11px] text-slate bg-badge border border-line px-2.5 py-1 rounded-full;
+  }
+}

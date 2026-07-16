@@ -1,0 +1,89 @@
+// Reference schema for production persistence.
+//
+// The app currently ships with an in-memory data layer (lib/data/*.ts) so it
+// runs with zero external setup. To switch to a real database:
+//   1. Set DATABASE_URL in .env
+//   2. npm run db:push   (or `prisma migrate dev` once you want migrations)
+//   3. Replace the bodies of the functions in lib/repository.ts with
+//      `prisma.product.findMany()` etc. — the function *signatures* returned
+//      to the rest of the app stay the same, so no page/component changes.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Supplier {
+  id           Int      @id @default(autoincrement())
+  sector       String
+  loc          String
+  est          Int
+  area         String
+  rating       Float
+  reviews      Int
+  tags         String[]
+  markets      Int
+  employees    String
+  capabilities String[]
+  certs        String[]
+  heroImageId  String
+  products     Product[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Product {
+  id         Int      @id @default(autoincrement())
+  cat        String
+  hs         String
+  title      String
+  priceLo    Float
+  priceHi    Float
+  unit       String
+  moq        String
+  lead       String
+  cap        String
+  port       String
+  desc       String
+  imageId    String
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  supplierId Int
+  rfqs       Rfq[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+enum RfqStatus {
+  submitted
+  quoted
+  closed
+}
+
+// RFQs hold buyer-submitted, potentially sensitive business data
+// (target pricing, volumes, contact info) — see lib/validations.ts for the
+// input validation applied before any of this is written.
+model Rfq {
+  id            String    @id @default(cuid())
+  sector        String
+  productText   String
+  qty           String
+  targetPrice   String
+  incoterm      String
+  port          String
+  paymentTerms  String
+  contactName   String
+  contactEmail  String
+  companyName   String
+  status        RfqStatus @default(submitted)
+  product       Product?  @relation(fields: [productId], references: [id])
+  productId     Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([contactEmail])
+  @@index([status])
+}
